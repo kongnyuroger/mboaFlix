@@ -1,0 +1,8 @@
+{
+  "name": "mboaflix",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}
