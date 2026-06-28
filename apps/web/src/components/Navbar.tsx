@@ -34,6 +34,11 @@ export function Navbar() {
         {!loading && (
           user ? (
             <div className="flex items-center gap-3">
+              {user.role === "ADMIN" && (
+                <Link href="/admin/categories" className="font-medium text-zinc-900 hover:underline">
+                  {t.admin.categoriesNav}
+                </Link>
+              )}
               <span className="text-zinc-600">{user.name}</span>
               <button onClick={() => logout()} className="font-medium text-zinc-900 hover:underline">
                 {t.common.logout}

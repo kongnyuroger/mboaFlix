@@ -1,10 +1,16 @@
 import type {
   AuthResponse,
   CategoryDetail,
+  CategoryRaw,
   CategorySummary,
   ContentItemDetail,
+  CreateCategoryInput,
+  CreateTopicInput,
   Language,
   TopicDetail,
+  TopicRaw,
+  UpdateCategoryInput,
+  UpdateTopicInput,
   User,
   WatchlistEntry,
 } from "@mboaflix/types";
@@ -104,12 +110,28 @@ export const api = {
     googleUrl: () => buildUrl("/auth/google"),
   },
   categories: {
-    list: (lang: Language) => request<CategorySummary[]>("/categories", { query: { lang } }),
-    bySlug: (slug: string, lang: Language) =>
-      request<CategoryDetail>(`/categories/${slug}`, { query: { lang } }),
+    list: (lang: Language, all = false) =>
+      request<CategorySummary[]>("/categories", { query: { lang, all: all ? "true" : undefined }, auth: all }),
+    bySlug: (slug: string, lang: Language, all = false) =>
+      request<CategoryDetail>(`/categories/${slug}`, {
+        query: { lang, all: all ? "true" : undefined },
+        auth: all,
+      }),
+    raw: (id: string) => request<CategoryRaw>(`/categories/${id}/raw`, { auth: true }),
+    create: (input: CreateCategoryInput) =>
+      request<CategoryRaw>("/categories", { method: "POST", body: input, auth: true }),
+    update: (id: string, input: UpdateCategoryInput) =>
+      request<CategoryRaw>(`/categories/${id}`, { method: "PATCH", body: input, auth: true }),
+    remove: (id: string) => request<void>(`/categories/${id}`, { method: "DELETE", auth: true }),
   },
   topics: {
     byId: (id: string, lang: Language) => request<TopicDetail>(`/topics/${id}`, { query: { lang } }),
+    raw: (id: string) => request<TopicRaw>(`/topics/${id}/raw`, { auth: true }),
+    create: (input: CreateTopicInput) =>
+      request<TopicRaw>("/topics", { method: "POST", body: input, auth: true }),
+    update: (id: string, input: UpdateTopicInput) =>
+      request<TopicRaw>(`/topics/${id}`, { method: "PATCH", body: input, auth: true }),
+    remove: (id: string) => request<void>(`/topics/${id}`, { method: "DELETE", auth: true }),
   },
   content: {
     byId: (id: string, lang: Language) =>

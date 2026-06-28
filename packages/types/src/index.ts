@@ -54,6 +54,60 @@ export interface CategoryDetail extends CategorySummary {
   topics: TopicSummary[];
 }
 
+export interface CategoryRaw {
+  id: string;
+  slug: string;
+  nameEn: string;
+  nameFr: string;
+  descEn: string | null;
+  descFr: string | null;
+  coverImage: string | null;
+  order: number;
+  published: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TopicRaw {
+  id: string;
+  categoryId: string;
+  titleEn: string;
+  titleFr: string;
+  descEn: string | null;
+  descFr: string | null;
+  coverImage: string | null;
+  order: number;
+  published: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateCategoryInput {
+  slug: string;
+  nameEn: string;
+  nameFr: string;
+  descEn?: string;
+  descFr?: string;
+  coverImage?: string;
+  order?: number;
+  published?: boolean;
+}
+
+export type UpdateCategoryInput = Partial<CreateCategoryInput>;
+
+export interface CreateTopicInput {
+  categoryId: string;
+  titleEn: string;
+  titleFr: string;
+  descEn?: string;
+  descFr?: string;
+  coverImage?: string;
+  order?: number;
+  published?: boolean;
+}
+
+export type UpdateTopicInput = Partial<CreateTopicInput>;
+
 export interface ContentItemSummary {
   id: string;
   type: ContentType;

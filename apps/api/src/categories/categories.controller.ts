@@ -43,12 +43,22 @@ export class CategoriesController {
     return this.categoriesService.findAll(parseLang(lang), includeAll);
   }
 
+  @UseGuards(OptionalJwtAuthGuard)
   @Get(':slug')
   findBySlug(
     @Param('slug') slug: string,
     @Query('lang') lang: string | undefined,
+    @Query('all') all: string | undefined,
+    @CurrentUser() user: OptionalUser | null,
   ) {
-    return this.categoriesService.findBySlug(slug, parseLang(lang));
+    const includeAll = all === 'true' && user?.role === 'ADMIN';
+    return this.categoriesService.findBySlug(slug, parseLang(lang), includeAll);
+  }
+
+  @UseGuards(JwtAuthGuard, AdminGuard)
+  @Get(':id/raw')
+  findRawById(@Param('id') id: string) {
+    return this.categoriesService.findRawById(id);
   }
 
   @UseGuards(JwtAuthGuard, AdminGuard)

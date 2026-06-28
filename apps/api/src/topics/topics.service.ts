@@ -102,6 +102,14 @@ export class TopicsService {
     return toTopicDetail(topic, lang);
   }
 
+  async findRawById(id: string): Promise<Topic> {
+    const topic = await this.prisma.topic.findUnique({ where: { id } });
+    if (!topic) {
+      throw new NotFoundException('Topic not found');
+    }
+    return topic;
+  }
+
   create(dto: CreateTopicDto) {
     return this.prisma.topic.create({ data: dto });
   }

@@ -78,13 +78,17 @@ export class CategoriesService {
     return categories.map((category) => toCategorySummary(category, lang));
   }
 
-  async findBySlug(slug: string, lang: Language): Promise<CategoryDetail> {
+  async findBySlug(
+    slug: string,
+    lang: Language,
+    all = false,
+  ): Promise<CategoryDetail> {
     const category = await this.prisma.category.findUnique({
       where: { slug },
       include: {
         _count: { select: { topics: true } },
         topics: {
-          where: { published: true },
+          where: all ? undefined : { published: true },
           orderBy: { order: 'asc' },
           include: { _count: { select: { contentItems: true } } },
         },
@@ -99,6 +103,14 @@ export class CategoriesService {
       ...toCategorySummary(category, lang),
       topics: category.topics.map((topic) => toTopicSummary(topic, lang)),
     };
+  }
+
+  async findRawById(id: string): Promise<Category> {
+    const category = await this.prisma.category.findUnique({ where: { id } });
+    if (!category) {
+      throw new NotFoundException('Category not found');
+    }
+    return category;
   }
 
   create(dto: CreateCategoryDto) {

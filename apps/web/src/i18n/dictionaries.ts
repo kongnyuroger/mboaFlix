@@ -53,6 +53,36 @@ export interface Dictionary {
     openInNewTab: string;
     viewerFallback: string;
   };
+  admin: {
+    categoriesNav: string;
+    categoriesTitle: string;
+    createCategory: string;
+    createTopic: string;
+    manage: string;
+    edit: string;
+    delete: string;
+    save: string;
+    cancel: string;
+    confirmDelete: string;
+    published: string;
+    unpublished: string;
+    slugLabel: string;
+    nameEnLabel: string;
+    nameFrLabel: string;
+    titleEnLabel: string;
+    titleFrLabel: string;
+    descEnLabel: string;
+    descFrLabel: string;
+    coverImageLabel: string;
+    orderLabel: string;
+    publishedLabel: string;
+    noCategories: string;
+    noTopics: string;
+    saveFailed: string;
+    deleteFailed: string;
+    backToCategories: string;
+    topicsTitle: string;
+  };
 }
 
 export const dictionaries: Record<"EN" | "FR", Dictionary> = {
@@ -111,6 +141,36 @@ export const dictionaries: Record<"EN" | "FR", Dictionary> = {
       openInNewTab: "Ouvrir dans un nouvel onglet",
       viewerFallback: "Si le document ne s'affiche pas, utilisez le lien ci-dessus.",
     },
+    admin: {
+      categoriesNav: "Catégories",
+      categoriesTitle: "Gérer les catégories",
+      createCategory: "Créer une catégorie",
+      createTopic: "Créer un sujet",
+      manage: "Gérer",
+      edit: "Modifier",
+      delete: "Supprimer",
+      save: "Enregistrer",
+      cancel: "Annuler",
+      confirmDelete: "Voulez-vous vraiment supprimer cet élément ?",
+      published: "Publié",
+      unpublished: "Non publié",
+      slugLabel: "Slug",
+      nameEnLabel: "Nom (EN)",
+      nameFrLabel: "Nom (FR)",
+      titleEnLabel: "Titre (EN)",
+      titleFrLabel: "Titre (FR)",
+      descEnLabel: "Description (EN)",
+      descFrLabel: "Description (FR)",
+      coverImageLabel: "Image de couverture (URL)",
+      orderLabel: "Ordre",
+      publishedLabel: "Publié",
+      noCategories: "Aucune catégorie.",
+      noTopics: "Aucun sujet.",
+      saveFailed: "L'enregistrement a échoué.",
+      deleteFailed: "La suppression a échoué.",
+      backToCategories: "Retour aux catégories",
+      topicsTitle: "Sujets",
+    },
   },
   EN: {
     common: {
@@ -166,6 +226,36 @@ export const dictionaries: Record<"EN" | "FR", Dictionary> = {
       notReady: "This document isn't available yet.",
       openInNewTab: "Open in a new tab",
       viewerFallback: "If the document doesn't display, use the link above.",
+    },
+    admin: {
+      categoriesNav: "Categories",
+      categoriesTitle: "Manage categories",
+      createCategory: "Create category",
+      createTopic: "Create topic",
+      manage: "Manage",
+      edit: "Edit",
+      delete: "Delete",
+      save: "Save",
+      cancel: "Cancel",
+      confirmDelete: "Are you sure you want to delete this?",
+      published: "Published",
+      unpublished: "Unpublished",
+      slugLabel: "Slug",
+      nameEnLabel: "Name (EN)",
+      nameFrLabel: "Name (FR)",
+      titleEnLabel: "Title (EN)",
+      titleFrLabel: "Title (FR)",
+      descEnLabel: "Description (EN)",
+      descFrLabel: "Description (FR)",
+      coverImageLabel: "Cover image (URL)",
+      orderLabel: "Order",
+      publishedLabel: "Published",
+      noCategories: "No categories.",
+      noTopics: "No topics.",
+      saveFailed: "Save failed.",
+      deleteFailed: "Delete failed.",
+      backToCategories: "Back to categories",
+      topicsTitle: "Topics",
     },
   },
 };

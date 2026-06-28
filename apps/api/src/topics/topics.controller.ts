@@ -32,6 +32,12 @@ export class TopicsController {
   }
 
   @UseGuards(JwtAuthGuard, AdminGuard)
+  @Get(':id/raw')
+  findRawById(@Param('id') id: string) {
+    return this.topicsService.findRawById(id);
+  }
+
+  @UseGuards(JwtAuthGuard, AdminGuard)
   @Post()
   create(@Body() dto: CreateTopicDto) {
     return this.topicsService.create(dto);
