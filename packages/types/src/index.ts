@@ -1,0 +1,109 @@
+export type Language = 'EN' | 'FR';
+
+export type ContentType = 'VIDEO' | 'DOCUMENT';
+
+export type ProcessingStatus = 'PENDING' | 'PROCESSING' | 'READY' | 'ERROR';
+
+export type UserRole = 'USER' | 'ADMIN';
+
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  avatar: string | null;
+  googleId: string | null;
+  role: UserRole;
+  language: Language;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TokenPair {
+  accessToken: string;
+  refreshToken: string;
+}
+
+export interface AuthResponse extends TokenPair {
+  user: User;
+}
+
+export interface CategorySummary {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  coverImage: string | null;
+  order: number;
+  published: boolean;
+  topicCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TopicSummary {
+  id: string;
+  title: string;
+  description: string | null;
+  coverImage: string | null;
+  order: number;
+  published: boolean;
+  contentItemCount: number;
+}
+
+export interface CategoryDetail extends CategorySummary {
+  topics: TopicSummary[];
+}
+
+export interface ContentItemSummary {
+  id: string;
+  type: ContentType;
+  title: string;
+  description: string | null;
+  thumbnailUrl: string | null;
+  duration: number | null;
+  order: number;
+  published: boolean;
+}
+
+export interface TopicDetail {
+  id: string;
+  categoryId: string;
+  title: string;
+  description: string | null;
+  coverImage: string | null;
+  order: number;
+  published: boolean;
+  contentItems: ContentItemSummary[];
+}
+
+export interface ContentItemDetail {
+  id: string;
+  topicId: string;
+  type: ContentType;
+  title: string;
+  description: string | null;
+  videoUrl: string | null;
+  hlsUrl: string | null;
+  documentUrl: string | null;
+  thumbnailUrl: string | null;
+  duration: number | null;
+  order: number;
+  published: boolean;
+  processingStatus: ProcessingStatus | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WatchlistEntry {
+  id: string;
+  contentItemId: string;
+  createdAt: string;
+  contentItem: {
+    id: string;
+    topicId: string;
+    type: ContentType;
+    title: string;
+    thumbnailUrl: string | null;
+    duration: number | null;
+  };
+}
