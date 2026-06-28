@@ -6,6 +6,7 @@ import { AuthModule } from './auth/auth.module';
 import { CategoriesModule } from './categories/categories.module';
 import configuration from './config/configuration';
 import { validationSchema } from './config/validation.schema';
+import { ContentModule } from './content/content.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { TopicsModule } from './topics/topics.module';
 import { UsersModule } from './users/users.module';
@@ -25,6 +26,7 @@ import { UsersModule } from './users/users.module';
     AuthModule,
     CategoriesModule,
     TopicsModule,
+    ContentModule,
   ],
   controllers: [AppController],
   providers: [AppService],
