@@ -22,6 +22,7 @@ export interface Dictionary {
     itemsCount: (count: number) => string;
     videoType: string;
     documentType: string;
+    moreInTopic: string;
     notFound: string;
   };
   auth: {
@@ -146,6 +147,7 @@ export const dictionaries: Record<"EN" | "FR", Dictionary> = {
       itemsCount: (count) => `${count} élément${count === 1 ? "" : "s"}`,
       videoType: "Vidéo",
       documentType: "Document",
+      moreInTopic: "Plus dans ce sujet",
       notFound: "Introuvable.",
     },
     auth: {
@@ -268,6 +270,7 @@ export const dictionaries: Record<"EN" | "FR", Dictionary> = {
       itemsCount: (count) => `${count} item${count === 1 ? "" : "s"}`,
       videoType: "Video",
       documentType: "Document",
+      moreInTopic: "More in this topic",
       notFound: "Not found.",
     },
     auth: {

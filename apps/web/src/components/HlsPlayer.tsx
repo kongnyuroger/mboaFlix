@@ -41,7 +41,7 @@ export function HlsPlayer({ src, poster, onTimeUpdate, onEnded, onError }: HlsPl
       ref={videoRef}
       poster={poster ?? undefined}
       controls
-      className="aspect-video w-full rounded-lg bg-black"
+      className="aspect-video w-full rounded-xl border border-border bg-black shadow-2xl shadow-black/50"
       onTimeUpdate={(e) => onTimeUpdate?.(e.currentTarget.currentTime, e.currentTarget.duration)}
       onEnded={(e) => onEnded?.(e.currentTarget.duration)}
     />

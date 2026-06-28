@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Bookmark, BookmarkCheck } from "lucide-react";
+import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { api } from "@/lib/api-client";
+import { Button } from "@/components/ui/button";
 
 export function WatchlistButton({ contentItemId }: { contentItemId: string }) {
   const { language, t } = useLanguage();
   const [inWatchlist, setInWatchlist] = useState<boolean | null>(null);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -28,28 +30,21 @@ export function WatchlistButton({ contentItemId }: { contentItemId: string }) {
   function toggle() {
     if (inWatchlist === null || pending) return;
     setPending(true);
-    setError(null);
     const action = inWatchlist
       ? api.watchlist.remove(contentItemId)
       : api.watchlist.add(contentItemId);
     action
       .then(() => setInWatchlist(!inWatchlist))
-      .catch(() => setError(inWatchlist ? t.watchlist.removeFailed : t.watchlist.addFailed))
+      .catch(() => toast.error(inWatchlist ? t.watchlist.removeFailed : t.watchlist.addFailed))
       .finally(() => setPending(false));
   }
 
   if (inWatchlist === null) return null;
 
   return (
-    <div className="flex flex-col gap-1">
-      <button
-        onClick={toggle}
-        disabled={pending}
-        className="self-start rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium text-zinc-900 hover:bg-zinc-50 disabled:opacity-50"
-      >
-        {inWatchlist ? t.watchlist.removeButton : t.watchlist.addButton}
-      </button>
-      {error && <p className="text-sm text-red-600">{error}</p>}
-    </div>
+    <Button variant={inWatchlist ? "secondary" : "outline"} onClick={toggle} disabled={pending} className="gap-2">
+      {inWatchlist ? <BookmarkCheck className="size-4" /> : <Bookmark className="size-4" />}
+      {inWatchlist ? t.watchlist.removeButton : t.watchlist.addButton}
+    </Button>
   );
 }
