@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import { Loader2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/i18n/LanguageContext";
 
@@ -26,7 +27,14 @@ function CallbackHandler() {
 
   return (
     <div className="flex flex-1 items-center justify-center px-6 py-16 text-center">
-      {error ? <p className="text-red-600">{error}</p> : <p className="text-zinc-600">{t.auth.signingIn}</p>}
+      {error ? (
+        <p className="text-destructive">{error}</p>
+      ) : (
+        <p className="flex items-center gap-2 text-muted-foreground">
+          <Loader2 className="size-4 animate-spin" />
+          {t.auth.signingIn}
+        </p>
+      )}
     </div>
   );
 }

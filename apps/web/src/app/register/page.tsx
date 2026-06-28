@@ -4,6 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function RegisterPage() {
   const { t } = useLanguage();
@@ -28,59 +32,62 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="flex flex-1 items-center justify-center bg-zinc-50 px-6 py-16">
-      <div className="w-full max-w-sm rounded-xl bg-white p-8 shadow-sm">
-        <h1 className="mb-6 text-2xl font-semibold text-zinc-900">{t.auth.registerTitle}</h1>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <label className="flex flex-col gap-1 text-sm text-zinc-700">
-            {t.auth.nameLabel}
-            <input
-              type="text"
-              required
-              minLength={2}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="rounded-md border border-zinc-300 px-3 py-2 outline-none focus:border-zinc-500"
-            />
-          </label>
-          <label className="flex flex-col gap-1 text-sm text-zinc-700">
-            {t.auth.emailLabel}
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="rounded-md border border-zinc-300 px-3 py-2 outline-none focus:border-zinc-500"
-            />
-          </label>
-          <label className="flex flex-col gap-1 text-sm text-zinc-700">
-            {t.auth.passwordLabel}
-            <input
-              type="password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="rounded-md border border-zinc-300 px-3 py-2 outline-none focus:border-zinc-500"
-            />
-          </label>
-          {error && <p className="text-sm text-red-600">{error}</p>}
-          <button
-            type="submit"
-            disabled={submitting}
-            className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-          >
-            {submitting ? t.auth.signingIn : t.auth.registerSubmit}
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-zinc-600">
-          {t.auth.haveAccount}{" "}
-          <Link href="/login" className="font-medium text-zinc-900 underline">
-            {t.common.login}
+    <div className="flex flex-1 items-center justify-center px-6 py-16">
+      <Card className="w-full max-w-sm border-border bg-card/80 backdrop-blur-sm">
+        <CardHeader>
+          <Link href="/" className="mb-2 text-lg font-extrabold tracking-tight text-primary">
+            {t.common.appName}
           </Link>
-        </p>
-      </div>
+          <CardTitle className="text-2xl">{t.auth.registerTitle}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="name">{t.auth.nameLabel}</Label>
+              <Input
+                id="name"
+                type="text"
+                required
+                minLength={2}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="email">{t.auth.emailLabel}</Label>
+              <Input
+                id="email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="password">{t.auth.passwordLabel}</Label>
+              <Input
+                id="password"
+                type="password"
+                required
+                minLength={8}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+            {error && <p className="text-sm text-destructive">{error}</p>}
+            <Button type="submit" disabled={submitting} className="mt-1">
+              {submitting ? t.auth.signingIn : t.auth.registerSubmit}
+            </Button>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            {t.auth.haveAccount}{" "}
+            <Link href="/login" className="font-medium text-foreground hover:underline">
+              {t.common.login}
+            </Link>
+          </p>
+        </CardContent>
+      </Card>
     </div>
   );
 }

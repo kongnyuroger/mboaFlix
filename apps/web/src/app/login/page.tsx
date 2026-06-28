@@ -5,6 +5,10 @@ import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { api } from "@/lib/api-client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function LoginPage() {
   const { t } = useLanguage();
@@ -28,60 +32,60 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex flex-1 items-center justify-center bg-zinc-50 px-6 py-16">
-      <div className="w-full max-w-sm rounded-xl bg-white p-8 shadow-sm">
-        <h1 className="mb-6 text-2xl font-semibold text-zinc-900">{t.auth.loginTitle}</h1>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <label className="flex flex-col gap-1 text-sm text-zinc-700">
-            {t.auth.emailLabel}
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="rounded-md border border-zinc-300 px-3 py-2 outline-none focus:border-zinc-500"
-            />
-          </label>
-          <label className="flex flex-col gap-1 text-sm text-zinc-700">
-            {t.auth.passwordLabel}
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="rounded-md border border-zinc-300 px-3 py-2 outline-none focus:border-zinc-500"
-            />
-          </label>
-          {error && <p className="text-sm text-red-600">{error}</p>}
-          <button
-            type="submit"
-            disabled={submitting}
-            className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-          >
-            {submitting ? t.auth.signingIn : t.auth.loginSubmit}
-          </button>
-        </form>
-
-        <div className="my-6 flex items-center gap-2 text-xs text-zinc-400">
-          <div className="h-px flex-1 bg-zinc-200" />
-          {t.auth.orContinueWith}
-          <div className="h-px flex-1 bg-zinc-200" />
-        </div>
-
-        <a
-          href={api.auth.googleUrl()}
-          className="flex w-full items-center justify-center rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
-        >
-          {t.auth.googleButton}
-        </a>
-
-        <p className="mt-6 text-center text-sm text-zinc-600">
-          {t.auth.noAccount}{" "}
-          <Link href="/register" className="font-medium text-zinc-900 underline">
-            {t.common.register}
+    <div className="flex flex-1 items-center justify-center px-6 py-16">
+      <Card className="w-full max-w-sm border-border bg-card/80 backdrop-blur-sm">
+        <CardHeader>
+          <Link href="/" className="mb-2 text-lg font-extrabold tracking-tight text-primary">
+            {t.common.appName}
           </Link>
-        </p>
-      </div>
+          <CardTitle className="text-2xl">{t.auth.loginTitle}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="email">{t.auth.emailLabel}</Label>
+              <Input
+                id="email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="password">{t.auth.passwordLabel}</Label>
+              <Input
+                id="password"
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+            {error && <p className="text-sm text-destructive">{error}</p>}
+            <Button type="submit" disabled={submitting} className="mt-1">
+              {submitting ? t.auth.signingIn : t.auth.loginSubmit}
+            </Button>
+          </form>
+
+          <div className="my-6 flex items-center gap-2 text-xs text-muted-foreground">
+            <div className="h-px flex-1 bg-border" />
+            {t.auth.orContinueWith}
+            <div className="h-px flex-1 bg-border" />
+          </div>
+
+          <Button variant="outline" className="w-full" render={<a href={api.auth.googleUrl()} />} nativeButton={false}>
+            {t.auth.googleButton}
+          </Button>
+
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            {t.auth.noAccount}{" "}
+            <Link href="/register" className="font-medium text-foreground hover:underline">
+              {t.common.register}
+            </Link>
+          </p>
+        </CardContent>
+      </Card>
     </div>
   );
 }
