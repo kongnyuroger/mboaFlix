@@ -9,6 +9,18 @@ export interface Dictionary {
   };
   home: {
     tagline: string;
+    noCategories: string;
+    topicsCount: (count: number) => string;
+  };
+  browse: {
+    backToHome: string;
+    backToCategory: string;
+    noTopics: string;
+    noContent: string;
+    itemsCount: (count: number) => string;
+    videoType: string;
+    documentType: string;
+    notFound: string;
   };
   auth: {
     loginTitle: string;
@@ -41,6 +53,18 @@ export const dictionaries: Record<"EN" | "FR", Dictionary> = {
     },
     home: {
       tagline: "Découvrez le Cameroun en vidéo et en documents",
+      noCategories: "Aucune catégorie pour le moment.",
+      topicsCount: (count) => `${count} sujet${count === 1 ? "" : "s"}`,
+    },
+    browse: {
+      backToHome: "Retour à l'accueil",
+      backToCategory: "Retour à la catégorie",
+      noTopics: "Aucun sujet dans cette catégorie pour le moment.",
+      noContent: "Aucun contenu dans ce sujet pour le moment.",
+      itemsCount: (count) => `${count} élément${count === 1 ? "" : "s"}`,
+      videoType: "Vidéo",
+      documentType: "Document",
+      notFound: "Introuvable.",
     },
     auth: {
       loginTitle: "Se connecter",
@@ -71,6 +95,18 @@ export const dictionaries: Record<"EN" | "FR", Dictionary> = {
     },
     home: {
       tagline: "Discover Cameroon through video and documentation",
+      noCategories: "No categories yet.",
+      topicsCount: (count) => `${count} topic${count === 1 ? "" : "s"}`,
+    },
+    browse: {
+      backToHome: "Back to home",
+      backToCategory: "Back to category",
+      noTopics: "No topics in this category yet.",
+      noContent: "No content in this topic yet.",
+      itemsCount: (count) => `${count} item${count === 1 ? "" : "s"}`,
+      videoType: "Video",
+      documentType: "Document",
+      notFound: "Not found.",
     },
     auth: {
       loginTitle: "Sign in",
