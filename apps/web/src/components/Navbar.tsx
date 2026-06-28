@@ -34,6 +34,9 @@ export function Navbar() {
         {!loading && (
           user ? (
             <div className="flex items-center gap-3">
+              <Link href="/watchlist" className="font-medium text-zinc-900 hover:underline">
+                {t.watchlist.nav}
+              </Link>
               {user.role === "ADMIN" && (
                 <Link href="/admin/categories" className="font-medium text-zinc-900 hover:underline">
                   {t.admin.categoriesNav}

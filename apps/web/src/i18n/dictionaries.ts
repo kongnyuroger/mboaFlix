@@ -53,6 +53,15 @@ export interface Dictionary {
     openInNewTab: string;
     viewerFallback: string;
   };
+  watchlist: {
+    nav: string;
+    title: string;
+    empty: string;
+    addButton: string;
+    removeButton: string;
+    addFailed: string;
+    removeFailed: string;
+  };
   admin: {
     categoriesNav: string;
     categoriesTitle: string;
@@ -166,6 +175,15 @@ export const dictionaries: Record<"EN" | "FR", Dictionary> = {
       openInNewTab: "Ouvrir dans un nouvel onglet",
       viewerFallback: "Si le document ne s'affiche pas, utilisez le lien ci-dessus.",
     },
+    watchlist: {
+      nav: "Ma liste",
+      title: "Ma liste",
+      empty: "Votre liste est vide pour le moment.",
+      addButton: "Ajouter à ma liste",
+      removeButton: "Retirer de ma liste",
+      addFailed: "Impossible d'ajouter à la liste.",
+      removeFailed: "Impossible de retirer de la liste.",
+    },
     admin: {
       categoriesNav: "Catégories",
       categoriesTitle: "Gérer les catégories",
@@ -276,6 +294,15 @@ export const dictionaries: Record<"EN" | "FR", Dictionary> = {
       notReady: "This document isn't available yet.",
       openInNewTab: "Open in a new tab",
       viewerFallback: "If the document doesn't display, use the link above.",
+    },
+    watchlist: {
+      nav: "My List",
+      title: "My List",
+      empty: "Your watchlist is empty for now.",
+      addButton: "Add to my list",
+      removeButton: "Remove from my list",
+      addFailed: "Couldn't add to your list.",
+      removeFailed: "Couldn't remove from your list.",
     },
     admin: {
       categoriesNav: "Categories",

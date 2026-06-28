@@ -4,6 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { HlsPlayer } from "@/components/HlsPlayer";
+import { WatchlistButton } from "@/components/WatchlistButton";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { api, ApiError } from "@/lib/api-client";
 import type { ContentItemDetail } from "@mboaflix/types";
@@ -91,6 +92,10 @@ export default function WatchPage() {
         <>
           <h1 className="mt-4 text-2xl font-semibold text-zinc-900">{item.title}</h1>
           {item.description && <p className="mt-1 text-zinc-600">{item.description}</p>}
+
+          <div className="mt-3">
+            <WatchlistButton contentItemId={item.id} />
+          </div>
 
           <div className="mt-6">
             {item.type !== "VIDEO" ? (
