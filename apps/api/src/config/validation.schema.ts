@@ -20,4 +20,6 @@ export const validationSchema = Joi.object({
   FRONTEND_URL: Joi.string().uri().required(),
   API_URL: Joi.string().uri().default('http://localhost:4000'),
   PORT: Joi.number().default(4000),
+
+  REDIS_URL: Joi.string().uri().default('redis://localhost:6379'),
 });

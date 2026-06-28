@@ -22,6 +22,10 @@ export interface GoogleConfig {
   clientSecret: string;
 }
 
+export interface RedisConfig {
+  url: string;
+}
+
 export interface AppConfig {
   port: number;
   frontendUrl: string;
@@ -33,6 +37,7 @@ export interface Configuration {
   jwt: JwtConfig;
   cloudflare: CloudflareConfig;
   google: GoogleConfig;
+  redis: RedisConfig;
   app: AppConfig;
 }
 
@@ -56,6 +61,9 @@ export default (): Configuration => ({
   google: {
     clientId: process.env.GOOGLE_CLIENT_ID ?? '',
     clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? '',
+  },
+  redis: {
+    url: process.env.REDIS_URL ?? 'redis://localhost:6379',
   },
   app: {
     port: parseInt(process.env.PORT ?? '4000', 10),

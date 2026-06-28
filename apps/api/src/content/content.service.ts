@@ -1,9 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ContentItem, Language } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { VideoQueueService } from '../queue/video.queue.service';
 import { StorageService } from '../storage/storage.service';
 import { CreateContentItemDto } from './dto/create-content-item.dto';
 import { UpdateContentItemDto } from './dto/update-content-item.dto';
+import { ProcessingStatus } from './processing-status';
 
 export interface ContentItemDetail {
   id: string;
@@ -18,6 +20,7 @@ export interface ContentItemDetail {
   duration: number | null;
   order: number;
   published: boolean;
+  processingStatus: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -44,6 +47,7 @@ function toContentItemDetail(
     duration: item.duration,
     order: item.order,
     published: item.published,
+    processingStatus: item.processingStatus,
     createdAt: item.createdAt,
     updatedAt: item.updatedAt,
   };
@@ -54,6 +58,7 @@ export class ContentService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storageService: StorageService,
+    private readonly videoQueueService: VideoQueueService,
   ) {}
 
   async findByTopic(
@@ -81,8 +86,21 @@ export class ContentService {
   }
 
   async update(id: string, dto: UpdateContentItemDto) {
-    await this.ensureExists(id);
-    return this.prisma.contentItem.update({ where: { id }, data: dto });
+    const existing = await this.ensureExists(id);
+    const shouldEnqueueTranscode = !!dto.videoUrl && !existing.hlsUrl;
+
+    const updated = await this.prisma.contentItem.update({
+      where: { id },
+      data: shouldEnqueueTranscode
+        ? { ...dto, processingStatus: ProcessingStatus.PENDING }
+        : dto,
+    });
+
+    if (shouldEnqueueTranscode && dto.videoUrl) {
+      await this.videoQueueService.enqueueTranscode(id, dto.videoUrl);
+    }
+
+    return updated;
   }
 
   async togglePublish(id: string) {
