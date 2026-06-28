@@ -11,6 +11,8 @@ export interface Dictionary {
     tagline: string;
     noCategories: string;
     topicsCount: (count: number) => string;
+    heroCta: string;
+    exploreCta: string;
   };
   browse: {
     backToHome: string;
@@ -133,6 +135,8 @@ export const dictionaries: Record<"EN" | "FR", Dictionary> = {
       tagline: "Découvrez le Cameroun en vidéo et en documents",
       noCategories: "Aucune catégorie pour le moment.",
       topicsCount: (count) => `${count} sujet${count === 1 ? "" : "s"}`,
+      heroCta: "Découvrir",
+      exploreCta: "Explorer",
     },
     browse: {
       backToHome: "Retour à l'accueil",
@@ -253,6 +257,8 @@ export const dictionaries: Record<"EN" | "FR", Dictionary> = {
       tagline: "Discover Cameroon through video and documentation",
       noCategories: "No categories yet.",
       topicsCount: (count) => `${count} topic${count === 1 ? "" : "s"}`,
+      heroCta: "Discover",
+      exploreCta: "Explore",
     },
     browse: {
       backToHome: "Back to home",
