@@ -39,6 +39,14 @@ export interface Dictionary {
     callbackFailed: string;
     signingIn: string;
   };
+  player: {
+    processing: string;
+    processingError: string;
+    notReady: string;
+    wrongType: string;
+    playbackError: string;
+    loginRequired: string;
+  };
 }
 
 export const dictionaries: Record<"EN" | "FR", Dictionary> = {
@@ -83,6 +91,14 @@ export const dictionaries: Record<"EN" | "FR", Dictionary> = {
       callbackFailed: "La connexion a échoué. Réessayez.",
       signingIn: "Connexion en cours...",
     },
+    player: {
+      processing: "Cette vidéo est en cours de traitement. Réessayez dans quelques instants.",
+      processingError: "Le traitement de cette vidéo a échoué.",
+      notReady: "Cette vidéo n'est pas encore disponible.",
+      wrongType: "Ce contenu n'est pas une vidéo.",
+      playbackError: "La lecture de la vidéo a échoué.",
+      loginRequired: "Vous devez vous connecter pour regarder cette vidéo.",
+    },
   },
   EN: {
     common: {
@@ -124,6 +140,14 @@ export const dictionaries: Record<"EN" | "FR", Dictionary> = {
       registerFailed: "Registration failed. Please try again.",
       callbackFailed: "Sign-in failed. Please try again.",
       signingIn: "Signing in...",
+    },
+    player: {
+      processing: "This video is still processing. Please check back in a moment.",
+      processingError: "Processing this video failed.",
+      notReady: "This video isn't available yet.",
+      wrongType: "This content isn't a video.",
+      playbackError: "Video playback failed.",
+      loginRequired: "You need to sign in to watch this video.",
     },
   },
 };
