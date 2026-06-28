@@ -9,6 +9,7 @@ import configuration from './config/configuration';
 import { validationSchema } from './config/validation.schema';
 import { ContentModule } from './content/content.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { StorageModule } from './storage/storage.module';
 import { TopicsModule } from './topics/topics.module';
 import { UsersModule } from './users/users.module';
 import { WatchlistModule } from './watchlist/watchlist.module';
@@ -24,6 +25,7 @@ import { WatchlistModule } from './watchlist/watchlist.module';
       },
     }),
     PrismaModule,
+    StorageModule,
     UsersModule,
     AuthModule,
     CategoriesModule,

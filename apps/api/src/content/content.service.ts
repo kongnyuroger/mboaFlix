@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ContentItem, Language } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { StorageService } from '../storage/storage.service';
 import { CreateContentItemDto } from './dto/create-content-item.dto';
 import { UpdateContentItemDto } from './dto/update-content-item.dto';
 
@@ -50,7 +51,10 @@ function toContentItemDetail(
 
 @Injectable()
 export class ContentService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storageService: StorageService,
+  ) {}
 
   async findByTopic(
     topicId: string,
@@ -94,17 +98,18 @@ export class ContentService {
     await this.prisma.contentItem.delete({ where: { id } });
   }
 
-  generateSignedUrl(
+  async generateSignedUrl(
     contentItemId: string,
     fileName: string,
     contentType: string,
-  ): SignedUrlResponse {
+  ): Promise<SignedUrlResponse> {
     const prefix = contentType.startsWith('video/') ? 'raw' : 'docs';
     const fileKey = `${prefix}/${contentItemId}/${fileName}`;
-    return {
-      uploadUrl: `https://mock-r2-upload.example.com/${fileKey}?mockSignature=stub`,
+    const uploadUrl = await this.storageService.generateUploadUrl(
       fileKey,
-    };
+      contentType,
+    );
+    return { uploadUrl, fileKey };
   }
 
   private async ensureExists(id: string): Promise<ContentItem> {
