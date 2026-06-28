@@ -3,9 +3,20 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ArrowLeft, ExternalLink } from "lucide-react";
+import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { api } from "@/lib/api-client";
 import type { ContentItemRaw, ContentType, TopicDetail } from "@mboaflix/types";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ConfirmDeleteButton } from "@/components/ConfirmDeleteButton";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const emptyContentForm = {
   type: "VIDEO" as ContentType,
@@ -21,19 +32,17 @@ export default function AdminTopicContentPage() {
   const { language, t } = useLanguage();
 
   const [topic, setTopic] = useState<TopicDetail | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [contentForm, setContentForm] = useState(emptyContentForm);
 
   const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
   const [expandedItem, setExpandedItem] = useState<ContentItemRaw | null>(null);
   const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
 
   function refreshTopic() {
     api.topics
       .byId(id, language, true)
       .then(setTopic)
-      .catch(() => setError(t.common.error));
+      .catch(() => toast.error(t.common.error));
   }
 
   useEffect(() => {
@@ -56,7 +65,7 @@ export default function AdminTopicContentPage() {
       setContentForm(emptyContentForm);
       refreshTopic();
     } catch {
-      setError(t.admin.saveFailed);
+      toast.error(t.admin.saveFailed);
     }
   }
 
@@ -65,9 +74,8 @@ export default function AdminTopicContentPage() {
       const raw = await api.content.raw(itemId);
       setExpandedItemId(itemId);
       setExpandedItem(raw);
-      setUploadError(null);
     } catch {
-      setError(t.common.error);
+      toast.error(t.common.error);
     }
   }
 
@@ -87,20 +95,19 @@ export default function AdminTopicContentPage() {
       setExpandedItem(updated);
       refreshTopic();
     } catch {
-      setError(t.admin.saveFailed);
+      toast.error(t.admin.saveFailed);
     }
   }
 
   async function handleFileUpload(file: File) {
     if (!expandedItem) return;
     setUploading(true);
-    setUploadError(null);
     try {
       const updated = await api.content.upload(expandedItem.id, file);
       setExpandedItem(updated);
       refreshTopic();
     } catch {
-      setUploadError(t.admin.uploadFailed);
+      toast.error(t.admin.uploadFailed);
     } finally {
       setUploading(false);
     }
@@ -115,12 +122,11 @@ export default function AdminTopicContentPage() {
         setExpandedItem(raw);
       }
     } catch {
-      setError(t.admin.saveFailed);
+      toast.error(t.admin.saveFailed);
     }
   }
 
   async function handleDeleteItem(itemId: string) {
-    if (!window.confirm(t.admin.confirmDelete)) return;
     try {
       await api.content.remove(itemId);
       if (expandedItemId === itemId) {
@@ -129,210 +135,213 @@ export default function AdminTopicContentPage() {
       }
       refreshTopic();
     } catch {
-      setError(t.admin.deleteFailed);
+      toast.error(t.admin.deleteFailed);
     }
   }
 
   if (!topic) {
     return (
-      <div className="mx-auto w-full max-w-3xl px-6 py-10">
-        {error ? <p className="text-red-600">{error}</p> : <p className="text-zinc-500">{t.common.loading}</p>}
+      <div className="w-full px-6 py-10">
+        <Skeleton className="h-9 w-64" />
+        <Skeleton className="mt-6 h-48 w-full" />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-6 py-10">
-      <Link href={`/admin/categories/${topic.categoryId}`} className="text-sm text-zinc-500 hover:underline">
-        ← {t.admin.backToCategory}
+    <div className="w-full px-6 py-10">
+      <Link
+        href={`/admin/categories/${topic.categoryId}`}
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ArrowLeft className="size-4" />
+        {t.admin.backToCategory}
       </Link>
 
-      {error && <p className="mt-4 text-red-600">{error}</p>}
+      <h1 className="mt-4 text-2xl font-bold tracking-tight text-foreground">{topic.title}</h1>
+      <h2 className="mt-8 text-lg font-semibold text-foreground">{t.admin.contentTitle}</h2>
 
-      <h1 className="mt-4 text-2xl font-semibold text-zinc-900">{topic.title}</h1>
-      <h2 className="mt-8 text-lg font-semibold text-zinc-900">{t.admin.contentTitle}</h2>
-
-      <form onSubmit={handleCreateContent} className="mt-4 grid grid-cols-1 gap-3 rounded-lg border border-zinc-200 p-4 sm:grid-cols-2">
-        <h3 className="col-span-full text-sm font-semibold text-zinc-700">{t.admin.createContent}</h3>
-        <label className="flex flex-col gap-1 text-sm">
-          {t.admin.typeLabel}
-          <select
-            value={contentForm.type}
-            onChange={(e) => setContentForm({ ...contentForm, type: e.target.value as ContentType })}
-            className="rounded-md border border-zinc-300 px-2 py-1"
-          >
-            <option value="VIDEO">{t.admin.videoTypeOption}</option>
-            <option value="DOCUMENT">{t.admin.documentTypeOption}</option>
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          {t.admin.orderLabel}
-          <input
-            type="number"
-            value={contentForm.order}
-            onChange={(e) => setContentForm({ ...contentForm, order: Number(e.target.value) })}
-            className="rounded-md border border-zinc-300 px-2 py-1"
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          {t.admin.titleEnLabel}
-          <input
-            required
-            value={contentForm.titleEn}
-            onChange={(e) => setContentForm({ ...contentForm, titleEn: e.target.value })}
-            className="rounded-md border border-zinc-300 px-2 py-1"
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          {t.admin.titleFrLabel}
-          <input
-            required
-            value={contentForm.titleFr}
-            onChange={(e) => setContentForm({ ...contentForm, titleFr: e.target.value })}
-            className="rounded-md border border-zinc-300 px-2 py-1"
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          {t.admin.descEnLabel}
-          <input
-            value={contentForm.descEn}
-            onChange={(e) => setContentForm({ ...contentForm, descEn: e.target.value })}
-            className="rounded-md border border-zinc-300 px-2 py-1"
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          {t.admin.descFrLabel}
-          <input
-            value={contentForm.descFr}
-            onChange={(e) => setContentForm({ ...contentForm, descFr: e.target.value })}
-            className="rounded-md border border-zinc-300 px-2 py-1"
-          />
-        </label>
-        <button
-          type="submit"
-          className="col-span-full self-start rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white"
-        >
-          {t.admin.createContent}
-        </button>
-      </form>
-
-      <div className="mt-6 flex flex-col gap-2">
-        {topic.contentItems.length === 0 && <p className="text-zinc-500">{t.admin.noContent}</p>}
-        {topic.contentItems.map((item) => (
-          <div key={item.id} className="rounded-lg border border-zinc-200 p-4">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="font-medium text-zinc-900">
-                  {item.title} <span className="text-xs text-zinc-400">({item.type})</span>
-                </p>
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <span className={item.published ? "text-green-700" : "text-zinc-400"}>
-                  {item.published ? t.admin.published : t.admin.unpublished}
-                </span>
-                <button onClick={() => handleTogglePublish(item.id)} className="font-medium text-zinc-900 underline">
-                  {item.published ? t.admin.unpublished : t.admin.published}
-                </button>
-                <button
-                  onClick={() =>
-                    expandedItemId === item.id ? setExpandedItemId(null) : startManageItem(item.id)
-                  }
-                  className="font-medium text-zinc-900 underline"
-                >
-                  {t.admin.manage}
-                </button>
-                <button onClick={() => handleDeleteItem(item.id)} className="text-red-600 underline">
-                  {t.admin.delete}
-                </button>
-              </div>
+      <Card className="mt-4">
+        <CardHeader>
+          <CardTitle className="text-sm font-semibold text-muted-foreground">{t.admin.createContent}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleCreateContent} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <Label>{t.admin.typeLabel}</Label>
+              <Select
+                value={contentForm.type}
+                onValueChange={(value) => setContentForm({ ...contentForm, type: value as ContentType })}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="VIDEO">{t.admin.videoTypeOption}</SelectItem>
+                  <SelectItem value="DOCUMENT">{t.admin.documentTypeOption}</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
+            <div className="flex flex-col gap-1.5">
+              <Label>{t.admin.orderLabel}</Label>
+              <Input
+                type="number"
+                value={contentForm.order}
+                onChange={(e) => setContentForm({ ...contentForm, order: Number(e.target.value) })}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label>{t.admin.titleEnLabel}</Label>
+              <Input
+                required
+                value={contentForm.titleEn}
+                onChange={(e) => setContentForm({ ...contentForm, titleEn: e.target.value })}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label>{t.admin.titleFrLabel}</Label>
+              <Input
+                required
+                value={contentForm.titleFr}
+                onChange={(e) => setContentForm({ ...contentForm, titleFr: e.target.value })}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label>{t.admin.descEnLabel}</Label>
+              <Input
+                value={contentForm.descEn}
+                onChange={(e) => setContentForm({ ...contentForm, descEn: e.target.value })}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label>{t.admin.descFrLabel}</Label>
+              <Input
+                value={contentForm.descFr}
+                onChange={(e) => setContentForm({ ...contentForm, descFr: e.target.value })}
+              />
+            </div>
+            <Button type="submit" className="col-span-full w-fit">
+              {t.admin.createContent}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
 
-            {expandedItemId === item.id && expandedItem && (
-              <form onSubmit={handleSaveItem} className="mt-4 grid grid-cols-1 gap-3 border-t border-zinc-200 pt-4 sm:grid-cols-2">
-                <label className="flex flex-col gap-1 text-sm">
-                  {t.admin.titleEnLabel}
-                  <input
-                    value={expandedItem.titleEn}
-                    onChange={(e) => setExpandedItem({ ...expandedItem, titleEn: e.target.value })}
-                    className="rounded-md border border-zinc-300 px-2 py-1"
-                  />
-                </label>
-                <label className="flex flex-col gap-1 text-sm">
-                  {t.admin.titleFrLabel}
-                  <input
-                    value={expandedItem.titleFr}
-                    onChange={(e) => setExpandedItem({ ...expandedItem, titleFr: e.target.value })}
-                    className="rounded-md border border-zinc-300 px-2 py-1"
-                  />
-                </label>
-                <label className="flex flex-col gap-1 text-sm">
-                  {t.admin.descEnLabel}
-                  <input
-                    value={expandedItem.descEn ?? ""}
-                    onChange={(e) => setExpandedItem({ ...expandedItem, descEn: e.target.value })}
-                    className="rounded-md border border-zinc-300 px-2 py-1"
-                  />
-                </label>
-                <label className="flex flex-col gap-1 text-sm">
-                  {t.admin.descFrLabel}
-                  <input
-                    value={expandedItem.descFr ?? ""}
-                    onChange={(e) => setExpandedItem({ ...expandedItem, descFr: e.target.value })}
-                    className="rounded-md border border-zinc-300 px-2 py-1"
-                  />
-                </label>
-                <label className="flex flex-col gap-1 text-sm">
-                  {t.admin.orderLabel}
-                  <input
-                    type="number"
-                    value={expandedItem.order}
-                    onChange={(e) => setExpandedItem({ ...expandedItem, order: Number(e.target.value) })}
-                    className="rounded-md border border-zinc-300 px-2 py-1"
-                  />
-                </label>
-                <button
-                  type="submit"
-                  className="col-span-full self-start rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white"
-                >
-                  {t.admin.save}
-                </button>
-
-                <div className="col-span-full flex flex-col gap-2 border-t border-zinc-200 pt-4 text-sm">
-                  {expandedItem.type === "VIDEO" && (
-                    <p>
-                      {t.admin.processingStatusLabel}: {expandedItem.processingStatus ?? "—"}
-                      {expandedItem.hlsUrl && (
-                        <a href={expandedItem.hlsUrl} className="ml-2 underline" target="_blank" rel="noreferrer">
-                          HLS
-                        </a>
-                      )}
-                    </p>
-                  )}
-                  {expandedItem.type === "DOCUMENT" && expandedItem.documentUrl && (
-                    <p>
-                      <a href={expandedItem.documentUrl} className="underline" target="_blank" rel="noreferrer">
-                        {expandedItem.documentUrl}
-                      </a>
-                    </p>
-                  )}
-                  <label className="flex flex-col gap-1">
-                    {t.admin.uploadFile}
-                    <input
-                      type="file"
-                      disabled={uploading}
-                      accept={expandedItem.type === "VIDEO" ? "video/*" : "application/pdf"}
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) void handleFileUpload(file);
-                      }}
-                    />
-                  </label>
-                  {uploading && <p className="text-zinc-500">{t.admin.uploading}</p>}
-                  {uploadError && <p className="text-red-600">{uploadError}</p>}
+      <div className="mt-6 flex flex-col gap-3">
+        {topic.contentItems.length === 0 && <p className="text-muted-foreground">{t.admin.noContent}</p>}
+        {topic.contentItems.map((item) => (
+          <Card key={item.id}>
+            <CardContent>
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-2">
+                  <p className="font-medium text-foreground">{item.title}</p>
+                  <Badge variant="outline">{item.type}</Badge>
                 </div>
-              </form>
-            )}
-          </div>
+                <div className="flex items-center gap-2">
+                  <span className={`text-xs ${item.published ? "text-primary" : "text-muted-foreground"}`}>
+                    {item.published ? t.admin.published : t.admin.unpublished}
+                  </span>
+                  <Switch checked={item.published} onCheckedChange={() => handleTogglePublish(item.id)} />
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => (expandedItemId === item.id ? setExpandedItemId(null) : startManageItem(item.id))}
+                  >
+                    {t.admin.manage}
+                  </Button>
+                  <ConfirmDeleteButton onConfirm={() => handleDeleteItem(item.id)} />
+                </div>
+              </div>
+
+              {expandedItemId === item.id && expandedItem && (
+                <form
+                  onSubmit={handleSaveItem}
+                  className="mt-4 grid grid-cols-1 gap-4 border-t border-border pt-4 sm:grid-cols-2"
+                >
+                  <div className="flex flex-col gap-1.5">
+                    <Label>{t.admin.titleEnLabel}</Label>
+                    <Input
+                      value={expandedItem.titleEn}
+                      onChange={(e) => setExpandedItem({ ...expandedItem, titleEn: e.target.value })}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label>{t.admin.titleFrLabel}</Label>
+                    <Input
+                      value={expandedItem.titleFr}
+                      onChange={(e) => setExpandedItem({ ...expandedItem, titleFr: e.target.value })}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label>{t.admin.descEnLabel}</Label>
+                    <Input
+                      value={expandedItem.descEn ?? ""}
+                      onChange={(e) => setExpandedItem({ ...expandedItem, descEn: e.target.value })}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label>{t.admin.descFrLabel}</Label>
+                    <Input
+                      value={expandedItem.descFr ?? ""}
+                      onChange={(e) => setExpandedItem({ ...expandedItem, descFr: e.target.value })}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label>{t.admin.orderLabel}</Label>
+                    <Input
+                      type="number"
+                      value={expandedItem.order}
+                      onChange={(e) => setExpandedItem({ ...expandedItem, order: Number(e.target.value) })}
+                    />
+                  </div>
+                  <Button type="submit" className="col-span-full w-fit">
+                    {t.admin.save}
+                  </Button>
+
+                  <div className="col-span-full flex flex-col gap-3 border-t border-border pt-4 text-sm">
+                    {expandedItem.type === "VIDEO" && (
+                      <p className="flex items-center gap-2 text-muted-foreground">
+                        {t.admin.processingStatusLabel}: {expandedItem.processingStatus ?? "—"}
+                        {expandedItem.hlsUrl && (
+                          <a
+                            href={expandedItem.hlsUrl}
+                            className="inline-flex items-center gap-1 text-primary hover:underline"
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            HLS <ExternalLink className="size-3.5" />
+                          </a>
+                        )}
+                      </p>
+                    )}
+                    {expandedItem.type === "DOCUMENT" && expandedItem.documentUrl && (
+                      <a
+                        href={expandedItem.documentUrl}
+                        className="inline-flex items-center gap-1 text-primary hover:underline"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {expandedItem.documentUrl} <ExternalLink className="size-3.5" />
+                      </a>
+                    )}
+                    <div className="flex flex-col gap-1.5">
+                      <Label>{t.admin.uploadFile}</Label>
+                      <Input
+                        type="file"
+                        disabled={uploading}
+                        accept={expandedItem.type === "VIDEO" ? "video/*" : "application/pdf"}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) void handleFileUpload(file);
+                        }}
+                      />
+                    </div>
+                    {uploading && <p className="text-muted-foreground">{t.admin.uploading}</p>}
+                  </div>
+                </form>
+              )}
+            </CardContent>
+          </Card>
         ))}
       </div>
     </div>

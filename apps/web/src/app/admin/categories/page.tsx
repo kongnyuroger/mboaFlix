@@ -2,9 +2,19 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { api } from "@/lib/api-client";
 import type { CategorySummary } from "@mboaflix/types";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ConfirmDeleteButton } from "@/components/ConfirmDeleteButton";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const emptyForm = {
   slug: "",
@@ -19,7 +29,6 @@ const emptyForm = {
 export default function AdminCategoriesPage() {
   const { language, t } = useLanguage();
   const [categories, setCategories] = useState<CategorySummary[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [submitting, setSubmitting] = useState(false);
 
@@ -27,7 +36,7 @@ export default function AdminCategoriesPage() {
     api.categories
       .list(language, true)
       .then(setCategories)
-      .catch(() => setError(t.common.error));
+      .catch(() => toast.error(t.common.error));
   }
 
   useEffect(() => {
@@ -38,7 +47,6 @@ export default function AdminCategoriesPage() {
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
-    setError(null);
     try {
       await api.categories.create({
         slug: form.slug,
@@ -52,7 +60,7 @@ export default function AdminCategoriesPage() {
       setForm(emptyForm);
       refresh();
     } catch {
-      setError(t.admin.saveFailed);
+      toast.error(t.admin.saveFailed);
     } finally {
       setSubmitting(false);
     }
@@ -63,127 +71,114 @@ export default function AdminCategoriesPage() {
       await api.categories.update(category.id, { published: !category.published });
       refresh();
     } catch {
-      setError(t.admin.saveFailed);
+      toast.error(t.admin.saveFailed);
     }
   }
 
   async function handleDelete(category: CategorySummary) {
-    if (!window.confirm(t.admin.confirmDelete)) return;
     try {
       await api.categories.remove(category.id);
       refresh();
     } catch {
-      setError(t.admin.deleteFailed);
+      toast.error(t.admin.deleteFailed);
     }
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-6 py-10">
-      <h1 className="text-2xl font-semibold text-zinc-900">{t.admin.categoriesTitle}</h1>
+    <div className="w-full px-6 py-10">
+      <h1 className="text-2xl font-bold tracking-tight text-foreground">{t.admin.categoriesTitle}</h1>
 
-      {error && <p className="mt-4 text-red-600">{error}</p>}
-
-      <form onSubmit={handleCreate} className="mt-6 grid grid-cols-1 gap-3 rounded-lg border border-zinc-200 p-4 sm:grid-cols-2">
-        <h2 className="col-span-full text-sm font-semibold text-zinc-700">{t.admin.createCategory}</h2>
-        <label className="flex flex-col gap-1 text-sm">
-          {t.admin.slugLabel}
-          <input
-            required
-            value={form.slug}
-            onChange={(e) => setForm({ ...form, slug: e.target.value })}
-            className="rounded-md border border-zinc-300 px-2 py-1"
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          {t.admin.orderLabel}
-          <input
-            type="number"
-            value={form.order}
-            onChange={(e) => setForm({ ...form, order: Number(e.target.value) })}
-            className="rounded-md border border-zinc-300 px-2 py-1"
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          {t.admin.nameEnLabel}
-          <input
-            required
-            value={form.nameEn}
-            onChange={(e) => setForm({ ...form, nameEn: e.target.value })}
-            className="rounded-md border border-zinc-300 px-2 py-1"
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          {t.admin.nameFrLabel}
-          <input
-            required
-            value={form.nameFr}
-            onChange={(e) => setForm({ ...form, nameFr: e.target.value })}
-            className="rounded-md border border-zinc-300 px-2 py-1"
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          {t.admin.descEnLabel}
-          <input
-            value={form.descEn}
-            onChange={(e) => setForm({ ...form, descEn: e.target.value })}
-            className="rounded-md border border-zinc-300 px-2 py-1"
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          {t.admin.descFrLabel}
-          <input
-            value={form.descFr}
-            onChange={(e) => setForm({ ...form, descFr: e.target.value })}
-            className="rounded-md border border-zinc-300 px-2 py-1"
-          />
-        </label>
-        <label className="col-span-full flex flex-col gap-1 text-sm">
-          {t.admin.coverImageLabel}
-          <input
-            value={form.coverImage}
-            onChange={(e) => setForm({ ...form, coverImage: e.target.value })}
-            className="rounded-md border border-zinc-300 px-2 py-1"
-          />
-        </label>
-        <button
-          type="submit"
-          disabled={submitting}
-          className="col-span-full self-start rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-        >
-          {t.admin.createCategory}
-        </button>
-      </form>
-
-      <div className="mt-8 flex flex-col gap-2">
-        {categories === null && <p className="text-zinc-500">{t.common.loading}</p>}
-        {categories?.length === 0 && <p className="text-zinc-500">{t.admin.noCategories}</p>}
-        {categories?.map((category) => (
-          <div
-            key={category.id}
-            className="flex items-center justify-between gap-4 rounded-lg border border-zinc-200 p-4"
-          >
-            <div>
-              <p className="font-medium text-zinc-900">
-                {category.name} <span className="text-xs text-zinc-400">({category.slug})</span>
-              </p>
-              <p className="text-xs text-zinc-500">{t.home.topicsCount(category.topicCount)}</p>
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle className="text-sm font-semibold text-muted-foreground">{t.admin.createCategory}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleCreate} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <Label>{t.admin.slugLabel}</Label>
+              <Input required value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} />
             </div>
-            <div className="flex items-center gap-3 text-sm">
-              <button
-                onClick={() => togglePublished(category)}
-                className={category.published ? "text-green-700" : "text-zinc-400"}
-              >
-                {category.published ? t.admin.published : t.admin.unpublished}
-              </button>
-              <Link href={`/admin/categories/${category.id}`} className="font-medium text-zinc-900 underline">
-                {t.admin.manage}
-              </Link>
-              <button onClick={() => handleDelete(category)} className="text-red-600 underline">
-                {t.admin.delete}
-              </button>
+            <div className="flex flex-col gap-1.5">
+              <Label>{t.admin.orderLabel}</Label>
+              <Input
+                type="number"
+                value={form.order}
+                onChange={(e) => setForm({ ...form, order: Number(e.target.value) })}
+              />
             </div>
+            <div className="flex flex-col gap-1.5">
+              <Label>{t.admin.nameEnLabel}</Label>
+              <Input required value={form.nameEn} onChange={(e) => setForm({ ...form, nameEn: e.target.value })} />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label>{t.admin.nameFrLabel}</Label>
+              <Input required value={form.nameFr} onChange={(e) => setForm({ ...form, nameFr: e.target.value })} />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label>{t.admin.descEnLabel}</Label>
+              <Input value={form.descEn} onChange={(e) => setForm({ ...form, descEn: e.target.value })} />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label>{t.admin.descFrLabel}</Label>
+              <Input value={form.descFr} onChange={(e) => setForm({ ...form, descFr: e.target.value })} />
+            </div>
+            <div className="col-span-full flex flex-col gap-1.5">
+              <Label>{t.admin.coverImageLabel}</Label>
+              <Input value={form.coverImage} onChange={(e) => setForm({ ...form, coverImage: e.target.value })} />
+            </div>
+            <Button type="submit" disabled={submitting} className="col-span-full w-fit">
+              {t.admin.createCategory}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+
+      <div className="mt-8">
+        {categories === null && (
+          <div className="flex flex-col gap-2">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={i} className="h-14 w-full" />
+            ))}
           </div>
-        ))}
+        )}
+        {categories?.length === 0 && <p className="text-muted-foreground">{t.admin.noCategories}</p>}
+        {categories && categories.length > 0 && (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t.admin.nameEnLabel}</TableHead>
+                <TableHead>{t.admin.topicsTitle}</TableHead>
+                <TableHead>{t.admin.publishedLabel}</TableHead>
+                <TableHead className="text-right">{t.admin.manage}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {categories.map((category) => (
+                <TableRow key={category.id}>
+                  <TableCell>
+                    <span className="font-medium text-foreground">{category.name}</span>{" "}
+                    <span className="text-xs text-muted-foreground">({category.slug})</span>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">{category.topicCount}</TableCell>
+                  <TableCell>
+                    <Switch checked={category.published} onCheckedChange={() => togglePublished(category)} />
+                  </TableCell>
+                  <TableCell className="flex items-center justify-end gap-1">
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      render={<Link href={`/admin/categories/${category.id}`} />}
+                      nativeButton={false}
+                    >
+                      <ArrowRight className="size-4" />
+                    </Button>
+                    <ConfirmDeleteButton onConfirm={() => handleDelete(category)} />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
       </div>
     </div>
   );
