@@ -1,0 +1,52 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import { Language } from '@prisma/client';
+import { AdminGuard } from '../auth/guards/admin.guard';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { CreateTopicDto } from './dto/create-topic.dto';
+import { UpdateTopicDto } from './dto/update-topic.dto';
+import { TopicsService } from './topics.service';
+
+function parseLang(lang?: string): Language {
+  return lang === 'EN' ? 'EN' : 'FR';
+}
+
+@Controller('topics')
+export class TopicsController {
+  constructor(private readonly topicsService: TopicsService) {}
+
+  @Get(':id')
+  findById(@Param('id') id: string, @Query('lang') lang: string | undefined) {
+    return this.topicsService.findById(id, parseLang(lang));
+  }
+
+  @UseGuards(JwtAuthGuard, AdminGuard)
+  @Post()
+  create(@Body() dto: CreateTopicDto) {
+    return this.topicsService.create(dto);
+  }
+
+  @UseGuards(JwtAuthGuard, AdminGuard)
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() dto: UpdateTopicDto) {
+    return this.topicsService.update(id, dto);
+  }
+
+  @UseGuards(JwtAuthGuard, AdminGuard)
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async remove(@Param('id') id: string) {
+    await this.topicsService.remove(id);
+  }
+}
