@@ -3,11 +3,14 @@ import type {
   CategoryDetail,
   CategoryRaw,
   CategorySummary,
+  CategoryViewStat,
+  ContentCompletionStat,
   ContentItemDetail,
   ContentItemRaw,
   CreateCategoryInput,
   CreateContentItemInput,
   CreateTopicInput,
+  DailyActiveStat,
   Language,
   SignedUrlResponse,
   TopicDetail,
@@ -200,5 +203,11 @@ export const api = {
       watchedSeconds: number;
       completed: boolean;
     }) => request<void>("/analytics/view", { method: "POST", body: params, auth: true }),
+    categoryViews: () =>
+      request<CategoryViewStat[]>("/analytics/category-views", { auth: true }),
+    dailyActive: (days: number) =>
+      request<DailyActiveStat[]>("/analytics/daily-active", { query: { days: String(days) }, auth: true }),
+    completionRates: () =>
+      request<ContentCompletionStat[]>("/analytics/completion-rates", { auth: true }),
   },
 };

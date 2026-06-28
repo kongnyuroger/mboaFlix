@@ -192,6 +192,26 @@ export interface SignedUrlResponse {
   publicUrl: string;
 }
 
+export interface CategoryViewStat {
+  categoryId: string;
+  categoryNameEn: string;
+  categoryNameFr: string;
+  viewCount: number;
+}
+
+export interface DailyActiveStat {
+  date: string;
+  activeUsers: number;
+}
+
+export interface ContentCompletionStat {
+  contentItemId: string;
+  title: string;
+  totalViews: number;
+  completedViews: number;
+  completionRate: number;
+}
+
 export interface WatchlistEntry {
   id: string;
   contentItemId: string;

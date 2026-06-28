@@ -23,6 +23,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <Link href="/admin/categories" className="text-sm font-medium text-zinc-700 hover:underline">
           {t.admin.categoriesNav}
         </Link>
+        <Link href="/admin/analytics" className="ml-4 text-sm font-medium text-zinc-700 hover:underline">
+          {t.analytics.nav}
+        </Link>
       </nav>
       <div className="flex-1">{children}</div>
     </div>

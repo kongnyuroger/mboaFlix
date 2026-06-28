@@ -94,6 +94,20 @@ export interface Dictionary {
     noContent: string;
     backToCategory: string;
   };
+  analytics: {
+    nav: string;
+    title: string;
+    categoryViewsTitle: string;
+    dailyActiveTitle: string;
+    completionRatesTitle: string;
+    viewsLabel: string;
+    activeUsersLabel: string;
+    completionRateLabel: string;
+    last7Days: string;
+    last30Days: string;
+    last90Days: string;
+    noData: string;
+  };
 }
 
 export const dictionaries: Record<"EN" | "FR", Dictionary> = {
@@ -193,6 +207,20 @@ export const dictionaries: Record<"EN" | "FR", Dictionary> = {
       noContent: "Aucun contenu.",
       backToCategory: "Retour à la catégorie",
     },
+    analytics: {
+      nav: "Statistiques",
+      title: "Tableau de bord analytique",
+      categoryViewsTitle: "Vues par catégorie",
+      dailyActiveTitle: "Utilisateurs actifs par jour",
+      completionRatesTitle: "Taux de complétion par contenu",
+      viewsLabel: "Vues",
+      activeUsersLabel: "Utilisateurs actifs",
+      completionRateLabel: "Taux de complétion (%)",
+      last7Days: "7 derniers jours",
+      last30Days: "30 derniers jours",
+      last90Days: "90 derniers jours",
+      noData: "Aucune donnée pour le moment.",
+    },
   },
   EN: {
     common: {
@@ -289,6 +317,20 @@ export const dictionaries: Record<"EN" | "FR", Dictionary> = {
       processingStatusLabel: "Processing status",
       noContent: "No content.",
       backToCategory: "Back to category",
+    },
+    analytics: {
+      nav: "Analytics",
+      title: "Analytics dashboard",
+      categoryViewsTitle: "Views by category",
+      dailyActiveTitle: "Daily active users",
+      completionRatesTitle: "Completion rate by content",
+      viewsLabel: "Views",
+      activeUsersLabel: "Active users",
+      completionRateLabel: "Completion rate (%)",
+      last7Days: "Last 7 days",
+      last30Days: "Last 30 days",
+      last90Days: "Last 90 days",
+      noData: "No data yet.",
     },
   },
 };
