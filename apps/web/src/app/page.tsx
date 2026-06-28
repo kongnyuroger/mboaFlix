@@ -1,12 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { api } from "@/lib/api-client";
 import type { CategorySummary } from "@mboaflix/types";
 
 export default function Home() {
   const { language, setLanguage, t } = useLanguage();
+  const { user, loading, logout } = useAuth();
   const [categories, setCategories] = useState<CategorySummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -45,6 +48,24 @@ export default function Home() {
           EN
         </button>
       </div>
+
+      {!loading && (
+        <div className="text-sm">
+          {user ? (
+            <div className="flex items-center gap-3">
+              <span className="text-zinc-600">{user.name}</span>
+              <button onClick={() => logout()} className="font-medium text-zinc-900 underline">
+                {t.common.logout}
+              </button>
+            </div>
+          ) : (
+            <Link href="/login" className="font-medium text-zinc-900 underline">
+              {t.common.login}
+            </Link>
+          )}
+        </div>
+      )}
+
       <h1 className="text-4xl font-semibold tracking-tight text-zinc-900">
         {t.common.appName}
       </h1>
