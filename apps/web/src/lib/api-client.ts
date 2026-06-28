@@ -4,12 +4,16 @@ import type {
   CategoryRaw,
   CategorySummary,
   ContentItemDetail,
+  ContentItemRaw,
   CreateCategoryInput,
+  CreateContentItemInput,
   CreateTopicInput,
   Language,
+  SignedUrlResponse,
   TopicDetail,
   TopicRaw,
   UpdateCategoryInput,
+  UpdateContentItemInput,
   UpdateTopicInput,
   User,
   WatchlistEntry,
@@ -125,7 +129,8 @@ export const api = {
     remove: (id: string) => request<void>(`/categories/${id}`, { method: "DELETE", auth: true }),
   },
   topics: {
-    byId: (id: string, lang: Language) => request<TopicDetail>(`/topics/${id}`, { query: { lang } }),
+    byId: (id: string, lang: Language, all = false) =>
+      request<TopicDetail>(`/topics/${id}`, { query: { lang, all: all ? "true" : undefined }, auth: all }),
     raw: (id: string) => request<TopicRaw>(`/topics/${id}/raw`, { auth: true }),
     create: (input: CreateTopicInput) =>
       request<TopicRaw>("/topics", { method: "POST", body: input, auth: true }),
@@ -136,6 +141,50 @@ export const api = {
   content: {
     byId: (id: string, lang: Language) =>
       request<ContentItemDetail>(`/content/${id}`, { query: { lang }, auth: true }),
+    raw: (id: string) => request<ContentItemRaw>(`/content/${id}/raw`, { auth: true }),
+    create: (input: CreateContentItemInput) =>
+      request<ContentItemRaw>("/content", { method: "POST", body: input, auth: true }),
+    update: (id: string, input: UpdateContentItemInput) =>
+      request<ContentItemRaw>(`/content/${id}`, { method: "PATCH", body: input, auth: true }),
+    togglePublish: (id: string) =>
+      request<ContentItemRaw>(`/content/${id}/publish`, { method: "PATCH", auth: true }),
+    remove: (id: string) => request<void>(`/content/${id}`, { method: "DELETE", auth: true }),
+    signedUrl: (id: string, fileName: string, contentType: string) =>
+      request<SignedUrlResponse>(`/content/${id}/signed-url`, {
+        query: { fileName, contentType },
+        auth: true,
+      }),
+    upload: async (id: string, file: File): Promise<ContentItemRaw> => {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const headers: Record<string, string> = {};
+      const token = getAccessToken();
+      if (token) headers.Authorization = `Bearer ${token}`;
+
+      let response = await fetch(buildUrl(`/content/${id}/upload`), {
+        method: "POST",
+        headers,
+        body: formData,
+      });
+
+      if (response.status === 401) {
+        const newToken = await refreshAccessToken();
+        if (newToken) {
+          response = await fetch(buildUrl(`/content/${id}/upload`), {
+            method: "POST",
+            headers: { Authorization: `Bearer ${newToken}` },
+            body: formData,
+          });
+        }
+      }
+
+      if (!response.ok) {
+        const text = await response.text().catch(() => "");
+        throw new ApiError(response.status, text || response.statusText);
+      }
+      return (await response.json()) as ContentItemRaw;
+    },
   },
   watchlist: {
     list: (lang: Language) => request<WatchlistEntry[]>("/watchlist", { query: { lang }, auth: true }),

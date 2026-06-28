@@ -9,14 +9,21 @@ import {
   Patch,
   Post,
   Query,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { Language } from '@prisma/client';
+import { diskStorage } from 'multer';
+import * as os from 'os';
 import { AdminGuard } from '../auth/guards/admin.guard';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ContentService } from './content.service';
 import { CreateContentItemDto } from './dto/create-content-item.dto';
 import { UpdateContentItemDto } from './dto/update-content-item.dto';
+
+const MAX_UPLOAD_SIZE_BYTES = 1024 * 1024 * 1024;
 
 function parseLang(lang?: string): Language {
   return lang === 'EN' ? 'EN' : 'FR';
@@ -30,6 +37,12 @@ export class ContentController {
   @Get(':id')
   findById(@Param('id') id: string, @Query('lang') lang: string | undefined) {
     return this.contentService.findById(id, parseLang(lang));
+  }
+
+  @UseGuards(JwtAuthGuard, AdminGuard)
+  @Get(':id/raw')
+  findRawById(@Param('id') id: string) {
+    return this.contentService.findRawById(id);
   }
 
   @UseGuards(JwtAuthGuard, AdminGuard)
@@ -52,6 +65,21 @@ export class ContentController {
   @Patch(':id')
   update(@Param('id') id: string, @Body() dto: UpdateContentItemDto) {
     return this.contentService.update(id, dto);
+  }
+
+  @UseGuards(JwtAuthGuard, AdminGuard)
+  @Post(':id/upload')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: diskStorage({ destination: os.tmpdir() }),
+      limits: { fileSize: MAX_UPLOAD_SIZE_BYTES },
+    }),
+  )
+  uploadFile(
+    @Param('id') id: string,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    return this.contentService.uploadFile(id, file);
   }
 
   @UseGuards(JwtAuthGuard, AdminGuard)

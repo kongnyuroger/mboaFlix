@@ -373,6 +373,9 @@ export default function AdminCategoryDetailPage() {
                 <span className={topic.published ? "text-green-700" : "text-zinc-400"}>
                   {topic.published ? t.admin.published : t.admin.unpublished}
                 </span>
+                <Link href={`/admin/topics/${topic.id}`} className="font-medium text-zinc-900 underline">
+                  {t.admin.contentTitle}
+                </Link>
                 <button onClick={() => startEditTopic(topic.id)} className="font-medium text-zinc-900 underline">
                   {t.admin.edit}
                 </button>

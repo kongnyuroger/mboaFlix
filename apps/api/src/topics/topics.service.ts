@@ -84,12 +84,16 @@ export class TopicsService {
     }));
   }
 
-  async findById(id: string, lang: Language): Promise<TopicDetail> {
+  async findById(
+    id: string,
+    lang: Language,
+    all = false,
+  ): Promise<TopicDetail> {
     const topic = await this.prisma.topic.findUnique({
       where: { id },
       include: {
         contentItems: {
-          where: { published: true },
+          where: all ? undefined : { published: true },
           orderBy: { order: 'asc' },
         },
       },

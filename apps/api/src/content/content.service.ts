@@ -1,5 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ContentItem, Language } from '@prisma/client';
+import { createReadStream } from 'fs';
+import { unlink } from 'fs/promises';
 import { PrismaService } from '../prisma/prisma.service';
 import { VideoQueueService } from '../queue/video.queue.service';
 import { StorageService } from '../storage/storage.service';
@@ -28,6 +30,7 @@ export interface ContentItemDetail {
 export interface SignedUrlResponse {
   uploadUrl: string;
   fileKey: string;
+  publicUrl: string;
 }
 
 function toContentItemDetail(
@@ -81,6 +84,10 @@ export class ContentService {
     return toContentItemDetail(item, lang);
   }
 
+  async findRawById(id: string): Promise<ContentItem> {
+    return this.ensureExists(id);
+  }
+
   create(dto: CreateContentItemDto) {
     return this.prisma.contentItem.create({ data: dto });
   }
@@ -127,7 +134,37 @@ export class ContentService {
       fileKey,
       contentType,
     );
-    return { uploadUrl, fileKey };
+    const publicUrl = this.storageService.getPublicUrl(fileKey);
+    return { uploadUrl, fileKey, publicUrl };
+  }
+
+  async uploadFile(
+    contentItemId: string,
+    file: Express.Multer.File,
+  ): Promise<ContentItem> {
+    const item = await this.ensureExists(contentItemId);
+    const prefix = item.type === 'VIDEO' ? 'raw' : 'docs';
+    const fileKey = `${prefix}/${contentItemId}/${file.originalname}`;
+
+    try {
+      await this.storageService.uploadObject(
+        fileKey,
+        createReadStream(file.path),
+        file.mimetype,
+        file.size,
+      );
+    } finally {
+      await unlink(file.path).catch(() => {
+        // best-effort cleanup of the multer temp file
+      });
+    }
+
+    return this.update(
+      contentItemId,
+      item.type === 'VIDEO'
+        ? { videoUrl: fileKey }
+        : { documentUrl: this.storageService.getPublicUrl(fileKey) },
+    );
   }
 
   private async ensureExists(id: string): Promise<ContentItem> {

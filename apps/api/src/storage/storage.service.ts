@@ -8,6 +8,7 @@ import {
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import type { Readable } from 'stream';
 
 @Injectable()
 export class StorageService {
@@ -60,6 +61,23 @@ export class StorageService {
       Key: key,
     });
     return getSignedUrl(this.client, command, { expiresIn });
+  }
+
+  async uploadObject(
+    key: string,
+    body: Readable | Buffer,
+    contentType: string,
+    contentLength?: number,
+  ): Promise<void> {
+    await this.client.send(
+      new PutObjectCommand({
+        Bucket: this.bucket,
+        Key: key,
+        Body: body,
+        ContentType: contentType,
+        ContentLength: contentLength,
+      }),
+    );
   }
 
   getPublicUrl(key: string): string {

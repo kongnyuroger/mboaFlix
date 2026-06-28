@@ -148,6 +148,50 @@ export interface ContentItemDetail {
   updatedAt: string;
 }
 
+export interface ContentItemRaw {
+  id: string;
+  topicId: string;
+  type: ContentType;
+  titleEn: string;
+  titleFr: string;
+  descEn: string | null;
+  descFr: string | null;
+  videoUrl: string | null;
+  hlsUrl: string | null;
+  documentUrl: string | null;
+  thumbnailUrl: string | null;
+  duration: number | null;
+  order: number;
+  published: boolean;
+  processingStatus: ProcessingStatus | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateContentItemInput {
+  topicId: string;
+  type: ContentType;
+  titleEn: string;
+  titleFr: string;
+  descEn?: string;
+  descFr?: string;
+  videoUrl?: string;
+  hlsUrl?: string;
+  documentUrl?: string;
+  thumbnailUrl?: string;
+  duration?: number;
+  order?: number;
+  published?: boolean;
+}
+
+export type UpdateContentItemInput = Partial<CreateContentItemInput>;
+
+export interface SignedUrlResponse {
+  uploadUrl: string;
+  fileKey: string;
+  publicUrl: string;
+}
+
 export interface WatchlistEntry {
   id: string;
   contentItemId: string;

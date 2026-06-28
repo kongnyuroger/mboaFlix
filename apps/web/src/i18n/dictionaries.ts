@@ -82,6 +82,17 @@ export interface Dictionary {
     deleteFailed: string;
     backToCategories: string;
     topicsTitle: string;
+    contentTitle: string;
+    createContent: string;
+    typeLabel: string;
+    videoTypeOption: string;
+    documentTypeOption: string;
+    uploadFile: string;
+    uploading: string;
+    uploadFailed: string;
+    processingStatusLabel: string;
+    noContent: string;
+    backToCategory: string;
   };
 }
 
@@ -170,6 +181,17 @@ export const dictionaries: Record<"EN" | "FR", Dictionary> = {
       deleteFailed: "La suppression a échoué.",
       backToCategories: "Retour aux catégories",
       topicsTitle: "Sujets",
+      contentTitle: "Contenu",
+      createContent: "Créer un contenu",
+      typeLabel: "Type",
+      videoTypeOption: "Vidéo",
+      documentTypeOption: "Document",
+      uploadFile: "Téléverser un fichier",
+      uploading: "Téléversement en cours...",
+      uploadFailed: "Le téléversement a échoué.",
+      processingStatusLabel: "Statut de traitement",
+      noContent: "Aucun contenu.",
+      backToCategory: "Retour à la catégorie",
     },
   },
   EN: {
@@ -256,6 +278,17 @@ export const dictionaries: Record<"EN" | "FR", Dictionary> = {
       deleteFailed: "Delete failed.",
       backToCategories: "Back to categories",
       topicsTitle: "Topics",
+      contentTitle: "Content",
+      createContent: "Create content",
+      typeLabel: "Type",
+      videoTypeOption: "Video",
+      documentTypeOption: "Document",
+      uploadFile: "Upload file",
+      uploading: "Uploading...",
+      uploadFailed: "Upload failed.",
+      processingStatusLabel: "Processing status",
+      noContent: "No content.",
+      backToCategory: "Back to category",
     },
   },
 };
