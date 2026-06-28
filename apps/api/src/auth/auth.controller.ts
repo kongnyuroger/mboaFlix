@@ -5,19 +5,26 @@ import {
   HttpCode,
   HttpStatus,
   Post,
+  Res,
   UseGuards,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { Response } from 'express';
 import { AuthService } from './auth.service';
 import type { SafeUser } from './auth.service';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { RegisterDto } from './dto/register.dto';
+import { GoogleAuthGuard } from './guards/google-auth.guard';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { JwtRefreshGuard } from './guards/jwt-refresh.guard';
 import { LocalAuthGuard } from './guards/local-auth.guard';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly configService: ConfigService,
+  ) {}
 
   @Post('register')
   register(@Body() dto: RegisterDto) {
@@ -50,5 +57,26 @@ export class AuthController {
   @Get('me')
   me(@CurrentUser() user: SafeUser) {
     return user;
+  }
+
+  @UseGuards(GoogleAuthGuard)
+  @Get('google')
+  googleAuth() {
+    // Guard redirects to Google's consent screen; no body needed here.
+  }
+
+  @UseGuards(GoogleAuthGuard)
+  @Get('google/callback')
+  async googleAuthCallback(
+    @CurrentUser() user: SafeUser,
+    @Res() res: Response,
+  ) {
+    const tokens = await this.authService.login(user);
+    const frontendUrl =
+      this.configService.getOrThrow<string>('app.frontendUrl');
+    const redirectUrl = new URL('/auth/callback', frontendUrl);
+    redirectUrl.searchParams.set('token', tokens.accessToken);
+    redirectUrl.searchParams.set('refresh', tokens.refreshToken);
+    res.redirect(redirectUrl.toString());
   }
 }

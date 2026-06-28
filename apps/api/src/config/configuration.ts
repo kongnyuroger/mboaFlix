@@ -25,6 +25,7 @@ export interface GoogleConfig {
 export interface AppConfig {
   port: number;
   frontendUrl: string;
+  apiUrl: string;
 }
 
 export interface Configuration {
@@ -59,5 +60,6 @@ export default (): Configuration => ({
   app: {
     port: parseInt(process.env.PORT ?? '4000', 10),
     frontendUrl: process.env.FRONTEND_URL ?? 'http://localhost:3000',
+    apiUrl: process.env.API_URL ?? 'http://localhost:4000',
   },
 });

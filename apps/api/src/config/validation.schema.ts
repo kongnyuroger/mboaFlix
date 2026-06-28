@@ -18,5 +18,6 @@ export const validationSchema = Joi.object({
   GOOGLE_CLIENT_SECRET: Joi.string().allow('').default(''),
 
   FRONTEND_URL: Joi.string().uri().required(),
+  API_URL: Joi.string().uri().default('http://localhost:4000'),
   PORT: Joi.number().default(4000),
 });
