@@ -47,6 +47,12 @@ export interface Dictionary {
     playbackError: string;
     loginRequired: string;
   };
+  document: {
+    wrongType: string;
+    notReady: string;
+    openInNewTab: string;
+    viewerFallback: string;
+  };
 }
 
 export const dictionaries: Record<"EN" | "FR", Dictionary> = {
@@ -99,6 +105,12 @@ export const dictionaries: Record<"EN" | "FR", Dictionary> = {
       playbackError: "La lecture de la vidéo a échoué.",
       loginRequired: "Vous devez vous connecter pour regarder cette vidéo.",
     },
+    document: {
+      wrongType: "Ce contenu n'est pas un document.",
+      notReady: "Ce document n'est pas encore disponible.",
+      openInNewTab: "Ouvrir dans un nouvel onglet",
+      viewerFallback: "Si le document ne s'affiche pas, utilisez le lien ci-dessus.",
+    },
   },
   EN: {
     common: {
@@ -148,6 +160,12 @@ export const dictionaries: Record<"EN" | "FR", Dictionary> = {
       wrongType: "This content isn't a video.",
       playbackError: "Video playback failed.",
       loginRequired: "You need to sign in to watch this video.",
+    },
+    document: {
+      wrongType: "This content isn't a document.",
+      notReady: "This document isn't available yet.",
+      openInNewTab: "Open in a new tab",
+      viewerFallback: "If the document doesn't display, use the link above.",
     },
   },
 };
