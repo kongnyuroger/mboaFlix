@@ -3,9 +3,14 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ArrowLeft } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { api, ApiError } from "@/lib/api-client";
 import type { CategoryDetail } from "@mboaflix/types";
+import { PosterCard } from "@/components/PosterCard";
+import { PosterCardSkeleton } from "@/components/PosterCardSkeleton";
+import { EmptyState } from "@/components/EmptyState";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function CategoryPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -34,54 +39,50 @@ export default function CategoryPage() {
   }, [slug, language, t]);
 
   return (
-    <div className="mx-auto w-full max-w-6xl flex-1 px-6 py-12">
-      <Link href="/" className="text-sm text-zinc-500 hover:underline">
-        ← {t.browse.backToHome}
+    <div className="mx-auto w-full max-w-7xl flex-1 px-6 py-10">
+      <Link
+        href="/"
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ArrowLeft className="size-4" />
+        {t.browse.backToHome}
       </Link>
 
-      {error && <p className="mt-8 text-center text-red-600">{error}</p>}
+      {error && <EmptyState message={error} />}
 
-      {!category && !error && <p className="mt-8 text-center text-zinc-500">{t.common.loading}</p>}
+      {!category && !error && (
+        <div className="mt-8">
+          <Skeleton className="h-9 w-64" />
+          <Skeleton className="mt-3 h-5 w-96" />
+          <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <PosterCardSkeleton key={i} />
+            ))}
+          </div>
+        </div>
+      )}
 
       {category && (
         <>
-          <h1 className="mt-4 text-3xl font-semibold text-zinc-900">{category.name}</h1>
-          {category.description && <p className="mt-2 max-w-2xl text-zinc-600">{category.description}</p>}
+          <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+            {category.name}
+          </h1>
+          {category.description && (
+            <p className="mt-2 max-w-2xl text-muted-foreground">{category.description}</p>
+          )}
 
           {category.topics.length === 0 ? (
-            <p className="mt-12 text-center text-zinc-500">{t.browse.noTopics}</p>
+            <EmptyState message={t.browse.noTopics} />
           ) : (
-            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
               {category.topics.map((topic) => (
-                <Link
+                <PosterCard
                   key={topic.id}
                   href={`/topic/${topic.id}`}
-                  className="group flex flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm transition hover:shadow-md"
-                >
-                  <div className="flex h-28 items-center justify-center bg-gradient-to-br from-amber-700 to-amber-900 text-xl font-semibold text-white">
-                    {topic.coverImage ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={topic.coverImage}
-                        alt={topic.title}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      topic.title.charAt(0).toUpperCase()
-                    )}
-                  </div>
-                  <div className="flex flex-col gap-1 p-4">
-                    <h2 className="text-base font-semibold text-zinc-900 group-hover:underline">
-                      {topic.title}
-                    </h2>
-                    {topic.description && (
-                      <p className="text-sm text-zinc-600 line-clamp-2">{topic.description}</p>
-                    )}
-                    <span className="mt-1 text-xs text-zinc-400">
-                      {t.browse.itemsCount(topic.contentItemCount)}
-                    </span>
-                  </div>
-                </Link>
+                  title={topic.title}
+                  subtitle={t.browse.itemsCount(topic.contentItemCount)}
+                  imageUrl={topic.coverImage}
+                />
               ))}
             </div>
           )}

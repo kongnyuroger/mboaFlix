@@ -1,11 +1,21 @@
 "use client";
 
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ArrowLeft } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { api, ApiError } from "@/lib/api-client";
 import type { TopicDetail } from "@mboaflix/types";
+import { PosterCard } from "@/components/PosterCard";
+import { PosterCardSkeleton } from "@/components/PosterCardSkeleton";
+import { EmptyState } from "@/components/EmptyState";
+import { Skeleton } from "@/components/ui/skeleton";
+
+function formatDuration(seconds: number | null): string | undefined {
+  if (!seconds) return undefined;
+  const minutes = Math.round(seconds / 60);
+  return minutes < 1 ? "<1 min" : `${minutes} min`;
+}
 
 export default function TopicPage() {
   const { id } = useParams<{ id: string }>();
@@ -35,57 +45,54 @@ export default function TopicPage() {
   }, [id, language, t]);
 
   return (
-    <div className="mx-auto w-full max-w-6xl flex-1 px-6 py-12">
-      <button onClick={() => router.back()} className="text-sm text-zinc-500 hover:underline">
-        ← {t.browse.backToCategory}
+    <div className="mx-auto w-full max-w-7xl flex-1 px-6 py-10">
+      <button
+        onClick={() => router.back()}
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ArrowLeft className="size-4" />
+        {t.browse.backToCategory}
       </button>
 
-      {error && <p className="mt-8 text-center text-red-600">{error}</p>}
+      {error && <EmptyState message={error} />}
 
-      {!topic && !error && <p className="mt-8 text-center text-zinc-500">{t.common.loading}</p>}
+      {!topic && !error && (
+        <div className="mt-8">
+          <Skeleton className="h-9 w-72" />
+          <Skeleton className="mt-3 h-5 w-96" />
+          <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <PosterCardSkeleton key={i} />
+            ))}
+          </div>
+        </div>
+      )}
 
       {topic && (
         <>
-          <h1 className="mt-4 text-3xl font-semibold text-zinc-900">{topic.title}</h1>
-          {topic.description && <p className="mt-2 max-w-2xl text-zinc-600">{topic.description}</p>}
+          <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+            {topic.title}
+          </h1>
+          {topic.description && <p className="mt-2 max-w-2xl text-muted-foreground">{topic.description}</p>}
 
           {topic.contentItems.length === 0 ? (
-            <p className="mt-12 text-center text-zinc-500">{t.browse.noContent}</p>
+            <EmptyState message={t.browse.noContent} />
           ) : (
-            <ul className="mt-8 flex flex-col gap-3">
-              {topic.contentItems.map((item) => {
-                const href = item.type === "VIDEO" ? `/watch/${item.id}` : `/document/${item.id}`;
-                return (
-                  <li key={item.id}>
-                    <Link
-                      href={href}
-                      className="flex items-center gap-4 rounded-lg border border-zinc-200 bg-white p-4 transition hover:shadow-md"
-                    >
-                      <div className="flex h-16 w-24 shrink-0 items-center justify-center rounded bg-zinc-100 text-xs font-medium text-zinc-500">
-                        {item.thumbnailUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={item.thumbnailUrl}
-                            alt={item.title}
-                            className="h-full w-full rounded object-cover"
-                          />
-                        ) : item.type === "VIDEO" ? (
-                          t.browse.videoType
-                        ) : (
-                          t.browse.documentType
-                        )}
-                      </div>
-                      <div className="flex flex-col gap-0.5">
-                        <span className="font-medium text-zinc-900">{item.title}</span>
-                        {item.description && (
-                          <span className="text-sm text-zinc-500 line-clamp-1">{item.description}</span>
-                        )}
-                      </div>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+            <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              {topic.contentItems.map((item) => (
+                <PosterCard
+                  key={item.id}
+                  href={item.type === "VIDEO" ? `/watch/${item.id}` : `/document/${item.id}`}
+                  title={item.title}
+                  subtitle={
+                    formatDuration(item.duration) ??
+                    (item.type === "VIDEO" ? t.browse.videoType : t.browse.documentType)
+                  }
+                  imageUrl={item.thumbnailUrl}
+                  icon={item.type === "VIDEO" ? "video" : "document"}
+                />
+              ))}
+            </div>
           )}
         </>
       )}
