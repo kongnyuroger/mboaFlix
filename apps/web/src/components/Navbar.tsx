@@ -49,6 +49,19 @@ export function Navbar() {
             </button>
           </div>
 
+          {!loading && user?.role === "ADMIN" && (
+            <Button
+              variant="outline"
+              size="sm"
+              render={<Link href="/admin/categories" />}
+              nativeButton={false}
+              className="gap-1.5"
+            >
+              <LayoutDashboard className="size-4" />
+              {t.admin.dashboardNav}
+            </Button>
+          )}
+
           {!loading &&
             (user ? (
               <DropdownMenu>
@@ -73,7 +86,7 @@ export function Navbar() {
                   {user.role === "ADMIN" && (
                     <DropdownMenuItem render={<Link href="/admin/categories" />} className="flex items-center gap-2">
                       <LayoutDashboard className="size-4" />
-                      {t.admin.categoriesNav}
+                      {t.admin.dashboardNav}
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuSeparator />

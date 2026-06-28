@@ -66,6 +66,7 @@ export interface Dictionary {
     removeFailed: string;
   };
   admin: {
+    dashboardNav: string;
     categoriesNav: string;
     categoriesTitle: string;
     createCategory: string;
@@ -191,6 +192,7 @@ export const dictionaries: Record<"EN" | "FR", Dictionary> = {
       removeFailed: "Impossible de retirer de la liste.",
     },
     admin: {
+      dashboardNav: "Espace admin",
       categoriesNav: "Catégories",
       categoriesTitle: "Gérer les catégories",
       createCategory: "Créer une catégorie",
@@ -314,6 +316,7 @@ export const dictionaries: Record<"EN" | "FR", Dictionary> = {
       removeFailed: "Couldn't remove from your list.",
     },
     admin: {
+      dashboardNav: "Admin dashboard",
       categoriesNav: "Categories",
       categoriesTitle: "Manage categories",
       createCategory: "Create category",
