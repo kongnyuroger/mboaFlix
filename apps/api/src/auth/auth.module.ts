@@ -28,7 +28,10 @@ import { LocalStrategy } from './strategies/local.strategy';
     LocalStrategy,
     JwtStrategy,
     JwtRefreshStrategy,
-    GoogleStrategy,
+    // Google OAuth is optional: passport-oauth2 throws at construction time
+    // if given an empty clientID, so only register the strategy when it's
+    // actually configured rather than crashing the whole app on boot.
+    ...(process.env.GOOGLE_CLIENT_ID ? [GoogleStrategy] : []),
   ],
   exports: [AuthService],
 })
